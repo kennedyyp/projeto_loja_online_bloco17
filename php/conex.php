@@ -1,26 +1,19 @@
-<?php 
-$server = "127.0.0.1";
-$user   = "root";
-$pass   = "Kenn3dy$%32";
-$db     = "Bloco17";
+<?php
 
-$conn = new mysqli(
-    $server, 
-    $user, 
-    $pass, 
-    $db
-);
+$config = require '/opt/lampp/config/banco.php';
 
-if ($conn->connect_error) {
-    die("Falha na conexão: " . $conn->connect_error);
+try {
+    $conn = new mysqli(
+        $config['host'],
+        $config['usuario'],
+        $config['senha'],
+        $config['banco']
+    );
+
+    $conn->set_charset('utf8mb4');
+
+} catch (mysqli_sql_exception $e) {
+    error_log($e->getMessage());
+    http_response_code(500);
+    exit('Erro ao conectar ao banco de dados.');
 }
-
-
-$conn->set_charset("utf8mb4");
-
-
-
-
-?>
-
-

@@ -170,7 +170,7 @@ As paginas devem ser acessadas pelo Apache, e nao diretamente com `file://`, por
 - GSAP: animacoes de login e cadastro;
 - Google Fonts: fontes usadas em algumas paginas;
 - MySQL ou MariaDB: persistencia de usuarios e vendas.
-
+git
 ## Limitacoes conhecidas
 
 - As categorias Conjuntos, Bones, Tenis e Calcas ainda direcionam para `erro.html`.

@@ -1,42 +1,152 @@
+
 const slider = document.querySelectorAll('.slider');
+
 const btnPrev = document.getElementById('prev-button');
 const btnNext = document.getElementById('next-button');
 
+const dots = document.querySelectorAll('.slider-dot');
+
+const container = document.querySelector('.container-slider');
+
 let currentSlide = 0;
+let autoplay = null;
+let touchStart = 0;
 
-function hideSlider() {
-  slider.forEach(item => item.classList.remove('on'))
+
+// Exibe o banner selecionado
+function showSlider(index) {
+
+    currentSlide = (index + slider.length) % slider.length;
+
+    slider.forEach((item, i) => {
+
+        item.classList.toggle('on', i === currentSlide);
+
+    });
+
+    dots.forEach((dot, i) => {
+
+        dot.classList.toggle('active', i === currentSlide);
+
+        dot.setAttribute(
+            'aria-pressed',
+            i === currentSlide
+        );
+
+    });
+
 }
 
-function showSlider() {
-  slider[currentSlide].classList.add('on')
-}
 
-// Função para avançar para a próxima posição do carrossel
+// Avança um banner
 function nextSlider() {
-  hideSlider()
-  if(currentSlide === slider.length -1) {
-    currentSlide = 0
-  } else {
-    currentSlide++
-  }
-  showSlider()
+
+    showSlider(currentSlide + 1);
+
 }
 
-// Função para voltar para a posição anterior do carrossel
+
+// Volta um banner
 function prevSlider() {
-  hideSlider()
-  if(currentSlide === 0) {
-    currentSlide = slider.length -1
-  } else {
-    currentSlide--
-  }
-  showSlider()
+
+    showSlider(currentSlide - 1);
+
 }
 
-// Chamando os botao  de avanca e volta
-btnNext.addEventListener('click', nextSlider)
-btnPrev.addEventListener('click', prevSlider)
 
-// Auto-play a cada 10 segundos 
-setInterval(nextSlider, 10000)
+// Interrompe a reprodução automática
+function stopAutoplay() {
+
+    clearInterval(autoplay);
+    autoplay = null;
+
+}
+
+
+// Reprodução automática
+function startAutoplay() {
+
+    stopAutoplay();
+
+    if (
+        window.matchMedia(
+            '(prefers-reduced-motion: reduce)'
+        ).matches
+    ) {
+        return;
+    }
+
+    autoplay = setInterval(nextSlider, 7000);
+
+}
+
+
+// Botão próximo
+btnNext.addEventListener('click', () => {
+
+    nextSlider();
+    startAutoplay();
+
+});
+
+
+// Botão anterior
+btnPrev.addEventListener('click', () => {
+
+    prevSlider();
+    startAutoplay();
+
+});
+
+
+// Indicadores clicáveis
+dots.forEach((dot, index) => {
+
+    dot.addEventListener('click', () => {
+
+        showSlider(index);
+        startAutoplay();
+
+    });
+
+});
+
+
+// Pausa ao passar o mouse
+container.addEventListener('mouseenter', stopAutoplay);
+
+container.addEventListener('mouseleave', startAutoplay);
+
+
+// Gestos no celular
+container.addEventListener('touchstart', (event) => {
+
+    touchStart = event.changedTouches[0].screenX;
+
+}, { passive: true });
+
+
+container.addEventListener('touchend', (event) => {
+
+    const touchEnd = event.changedTouches[0].screenX;
+
+    const distancia = touchStart - touchEnd;
+
+    if (distancia > 50) {
+
+        nextSlider();
+        startAutoplay();
+
+    } else if (distancia < -50) {
+
+        prevSlider();
+        startAutoplay();
+
+    }
+
+}, { passive: true });
+
+
+// Inicialização
+showSlider(0);
+startAutoplay();

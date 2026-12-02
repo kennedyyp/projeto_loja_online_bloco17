@@ -1,51 +1,35 @@
 <?php
 
-if (!isset($_SESSION)) {
-    session_start();
-}
-
+session_start();
 require_once "conex.php";
 
+header('Content-Type: text/plain; charset=utf-8');
+header('Cache-Control: no-store');
 
-// Não está logado
-if (!isset($_SESSION['usuario_email'])) {
+if (empty($_SESSION['usuario_id'])) {
     echo "login";
     exit;
 }
 
+$id = (int) $_SESSION['usuario_id'];
 
-$email = $_SESSION['usuario_email'];
-
-
-// Busca o nome do usuário no MySQL
-$sql = "
-    SELECT nome_completo
-    FROM usuarios
-    WHERE email = ?
-";
+$sql = "SELECT nome_completo, email FROM usuarios WHERE id = ?";
 
 $stmt = $conn->prepare($sql);
-
-$stmt->bind_param("s", $email);
-
+$stmt->bind_param("i", $id);
 $stmt->execute();
 
-$resultado = $stmt->get_result();
+$usuario = $stmt->get_result()->fetch_assoc();
 
+if (!$usuario) {
+    unset(
+        $_SESSION['usuario_id'],
+        $_SESSION['usuario_email'],
+        $_SESSION['usuario_cpf']
+    );
 
-$nome = $email;
-
-
-// Se encontrou o usuário, pega o nome
-if ($resultado->num_rows > 0) {
-
-    $usuario = $resultado->fetch_assoc();
-
-    $nome = $usuario['nome_completo'];
+    echo "login";
+    exit;
 }
 
-
-// Retorna ok|nome|email
-echo "ok|" . $nome . "|" . $email;
-
-?>
+echo "ok|" . $usuario['nome_completo'] . "|" . $usuario['email'];

@@ -1,268 +1,298 @@
 <?php
 
-if (!isset($_SESSION)) {
-    session_start();
+session_start();
+
+require_once __DIR__ . "/conex.php";
+
+if (isset($_POST['atualizar']) || isset($_POST['deletar'])) {
+    if (
+        empty($_SESSION['csrf_conta']) ||
+        !hash_equals($_SESSION['csrf_conta'], $_POST['csrf'] ?? '')
+    ) {
+        http_response_code(403);
+        exit('Requisição inválida.');
+    }
 }
 
-extract($_POST);
 
-require_once "conex.php";
+// Validação do CPF
+function validarCPF($cpf) {
 
+    if (
+        strlen($cpf) !== 11 ||
+        preg_match('/^(\d)\1{10}$/', $cpf)
+    ) {
+        return false;
+    }
 
-/*
- Etapa 1: salva dados pessoais na sessão e verifica o CPF
-*/
+    for ($t = 9; $t < 11; $t++) {
 
-if (isset($salvar1)) {
-    $cep = preg_replace('/[^0-9]/', '', $cep);
-    // Validação do CPF
-    $cpf = preg_replace('/[^0-9]/', '', $cpf);
-
-    if (strlen($cpf) == 11) {
-
-        $cont = 10;
         $soma = 0;
 
-        for ($i = 0; $i < 9; $i++) {
-            $soma += $cpf[$i] * $cont;
-            $cont--;
+        for ($i = 0; $i < $t; $i++) {
+
+            $soma += $cpf[$i] * (($t + 1) - $i);
+
         }
 
-        $resto = $soma % 11;
-        $digito_10 = ($resto < 2) ? 0 : 11 - $resto;
+        $digito = ((10 * $soma) % 11) % 10;
 
-        $cont_2 = 11;
-        $soma_2 = 0;
-
-        for ($i = 0; $i < 10; $i++) {
-            $soma_2 += $cpf[$i] * $cont_2;
-            $cont_2--;
+        if ((int) $cpf[$t] !== $digito) {
+            return false;
         }
 
-        $resto_2 = $soma_2 % 11;
-        $digito_11 = ($resto_2 < 2) ? 0 : 11 - $resto_2;
-
-        if ($cpf[9] != $digito_10 || $cpf[10] != $digito_11) {
-            echo "CPF incorreto.<br/>";
-            echo "<a href='../cadrastro1.html'>voltar</a>";
-            exit;
-        }
-
-    } else {
-
-        echo "CPF incorreto.<br/>";
-        echo "<a href='../cadrastro1.html'>voltar</a>";
-        exit;
     }
 
-
-    /*
-     Verifica se o CPF já está cadastrado no MySQL
-    */
-
-    $sql = "SELECT id FROM usuarios WHERE cpf = ?";
-
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param("s", $cpf);
-    $stmt->execute();
-
-    $resultado = $stmt->get_result();
-
-    if ($resultado->num_rows > 0) {
-
-        echo "O CPF já está cadastrado.<br/>";
-        echo "<a href='../cadrastro1.html'>voltar</a>";
-        exit;
-    }
+    return true;
+}
 
 
-    /*
-    Salva os dados da primeira etapa na sessão
-    */
+// Redireciona exibindo uma mensagem de erro
+function erroCadastro($etapa, $erro) {
 
-    $_SESSION['cad_nome']     = $nome_completo;
-    $_SESSION['cad_cpf']      = $cpf;
-    $_SESSION['cad_endereco'] = $endereco;
-    $_SESSION['cad_numero']   = $numero;
-    $_SESSION['cad_bairro']   = $bairro;
-    $_SESSION['cad_cidade']   = $cidade;
-    $_SESSION['cad_estado']   = $estado;
-    $_SESSION['cad_cep']      = $cep;
+    header(
+        "Location: ../cadrastro" .
+        $etapa . ".html?erro=" . $erro
+    );
 
-
-    header('Location: ../cadrastro2.html');
     exit;
 }
 
 
-/* 
-Etapa 2: salva email e senha no MySQL
-*/
 
-if (isset($salvar2)) {
+// ETAPA 1 - DADOS PESSOAIS
 
-    if (!isset($_SESSION['cad_cpf'])) {
 
-        echo "A primeira etapa do cadastro não foi concluída.<br/>";
-        echo "<a href='../cadrastro1.html'>voltar</a>";
-        exit;
+if (isset($_POST['salvar1'])) {
+
+    $nome = trim($_POST['nome_completo'] ?? '');
+
+    $cpf = preg_replace(
+        '/[^0-9]/',
+        '',
+        $_POST['cpf'] ?? ''
+    );
+
+    $cep = preg_replace(
+        '/[^0-9]/',
+        '',
+        $_POST['cep'] ?? ''
+    );
+
+    $endereco = trim($_POST['endereco'] ?? '');
+    $numero = trim($_POST['numero'] ?? '');
+    $bairro = trim($_POST['bairro'] ?? '');
+    $cidade = trim($_POST['cidade'] ?? '');
+    $estado = trim($_POST['estado'] ?? '');
+
+
+    // Verifica o CPF
+    if (!validarCPF($cpf)) {
+
+        erroCadastro(1, 'cpf_invalido');
+
     }
 
 
-    /*
-     Verifica se o email já existe
-    */
+    // Valida os demais campos
+    if (
+        $nome === '' ||
+        strlen($nome) > 100 ||
+        strlen($cep) !== 8 ||
+        $endereco === '' ||
+        strlen($endereco) > 150 ||
+        $numero === '' ||
+        strlen($numero) > 10 ||
+        $bairro === '' ||
+        strlen($bairro) > 80 ||
+        $cidade === '' ||
+        strlen($cidade) > 80 ||
+        !in_array($estado, [
+            'AC','AL','AP','AM','BA','CE','DF',
+            'ES','GO','MA','MT','MS','MG','PA',
+            'PB','PR','PE','PI','RJ','RN','RS',
+            'RO','RR','SC','SP','SE','TO'
+        ], true)
+    ) {
 
-    $sql = "SELECT id FROM usuarios WHERE email = ?";
+        erroCadastro(1, 'dados_invalidos');
+
+    }
+
+
+    // Verifica se o CPF já existe
+    $sql = "SELECT id FROM usuarios WHERE cpf = ?";
 
     $stmt = $conn->prepare($sql);
-    $stmt->bind_param("s", $email);
+
+    $stmt->bind_param("s", $cpf);
+
     $stmt->execute();
 
     $resultado = $stmt->get_result();
 
     if ($resultado->num_rows > 0) {
 
-        echo "O usuário já existe.<br/>";
-        echo "<a href='../cadrastro2.html'>voltar</a>";
-        exit;
+        erroCadastro(1, 'cpf_existente');
+
     }
 
 
-    /*
-    Criptografa a senha
-    */
-
-    $senhaHash = password_hash($senha, PASSWORD_DEFAULT);
-
-
-    /*
-     Insere o usuário no banco
-    */
-
-    $sql = "
-        INSERT INTO usuarios
-        (
-            nome_completo,
-            cpf,
-            endereco,
-            numero,
-            bairro,
-            cidade,
-            estado,
-            cep,
-            email,
-            senha
-        )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ";
-
-    $stmt = $conn->prepare($sql);
-
-    $stmt->bind_param(
-        "ssssssssss",
-        $_SESSION['cad_nome'],
-        $_SESSION['cad_cpf'],
-        $_SESSION['cad_endereco'],
-        $_SESSION['cad_numero'],
-        $_SESSION['cad_bairro'],
-        $_SESSION['cad_cidade'],
-        $_SESSION['cad_estado'],
-        $_SESSION['cad_cep'],
-        $email,
-        $senhaHash
+    // Invalida uma verificação anterior
+    unset(
+        $_SESSION['cad_email'],
+        $_SESSION['cad_senha'],
+        $_SESSION['cad_codigo'],
+        $_SESSION['cad_expiracao'],
+        $_SESSION['cad_tentativas']
     );
 
 
-    if ($stmt->execute()) {
+    // Armazena os dados temporariamente
+    $_SESSION['cad_nome'] = $nome;
+    $_SESSION['cad_cpf'] = $cpf;
+    $_SESSION['cad_endereco'] = $endereco;
+    $_SESSION['cad_numero'] = $numero;
+    $_SESSION['cad_bairro'] = $bairro;
+    $_SESSION['cad_cidade'] = $cidade;
+    $_SESSION['cad_estado'] = $estado;
+    $_SESSION['cad_cep'] = $cep;
 
-        unset(
-            $_SESSION['cad_nome'],
-            $_SESSION['cad_cpf'],
-            $_SESSION['cad_endereco'],
-            $_SESSION['cad_numero'],
-            $_SESSION['cad_bairro'],
-            $_SESSION['cad_cidade'],
-            $_SESSION['cad_estado'],
-            $_SESSION['cad_cep']
-        );
+    header('Location: ../cadrastro2.html');
+    exit;
 
-        header('Location: ../login.html');
-        exit;
-
-    } else {
-
-        echo "Erro ao cadastrar usuário.<br/>";
-        echo "<a href='../cadrastro2.html'>voltar</a>";
-        exit;
-    }
 }
 
 
-/*
-| Login
-*/
+// ETAPA 2 - EMAIL E SENHA
 
-if (isset($acessar)) {
 
-    $sql = "
-        SELECT id, cpf, email, senha
-        FROM usuarios
-        WHERE email = ?
-    ";
+if (isset($_POST['salvar2'])) {
+
+    require_once __DIR__ . "/email_verificacao.php";
+
+
+    if (empty($_SESSION['cad_cpf'])) {
+
+        erroCadastro(1, 'etapa_incompleta');
+
+    }
+
+    $email = trim($_POST['email'] ?? '');
+    $senha = $_POST['senha'] ?? '';
+
+
+    // Validação do email
+    if (
+        !filter_var($email, FILTER_VALIDATE_EMAIL) ||
+        strlen($email) > 150
+    ) {
+
+        erroCadastro(2, 'email_invalido');
+
+    }
+
+
+    // Validação da senha
+    if (strlen($senha) < 8 || strlen($senha) > 72) {
+
+        erroCadastro(2, 'senha_invalida');
+
+    }
+
+
+    // Verifica se o email já existe
+    $sql = "SELECT id FROM usuarios WHERE email = ?";
 
     $stmt = $conn->prepare($sql);
+
     $stmt->bind_param("s", $email);
+
     $stmt->execute();
 
     $resultado = $stmt->get_result();
 
-
     if ($resultado->num_rows > 0) {
 
-        $usuario = $resultado->fetch_assoc();
+        erroCadastro(2, 'email_existente');
 
-
-        if (password_verify($senha, $usuario['senha'])) {
-
-            $_SESSION['usuario_id']    = $usuario['id'];
-            $_SESSION['usuario_email'] = $usuario['email'];
-            $_SESSION['usuario_cpf']   = $usuario['cpf'];
-
-            header('Location: ../main.html');
-            exit;
-
-        } else {
-
-            header('Location: ../login.html');
-            exit;
-        }
-
-    } else {
-
-        header('Location: ../login.html');
-        exit;
     }
+
+
+    // Verifica se o email pertence a um administrador
+    $sql = "SELECT id FROM administradores WHERE email = ?";
+
+    $stmt = $conn->prepare($sql);
+
+    $stmt->bind_param("s", $email);
+
+    $stmt->execute();
+
+    if ($stmt->get_result()->num_rows > 0) {
+
+        erroCadastro(2, 'email_existente');
+
+    }
+
+
+ // Gera e envia o código
+if (!gerarVerificacao($email)) {
+
+    erroCadastro(
+        2,
+        $_SESSION['cad_erro_envio'] ?? 'erro_email'
+    );
+
 }
 
 
-/*
-| Atualizar dados do usuário
-*/
+    // Guarda os dados até a confirmação
+    $_SESSION['cad_email'] = $email;
 
-if (isset($atualizar)) {
+    $_SESSION['cad_senha'] = password_hash(
+        $senha,
+        PASSWORD_DEFAULT
+    );
+
+    $_SESSION['cad_csrf'] = bin2hex(random_bytes(32));
+
+    header('Location: ../verificar_email.php');
+
+    exit;
+
+}
+
+
+
+// ATUALIZAR DADOS DO USUÁRIO
+
+
+if (isset($_POST['atualizar'])) {
 
     if (
         !isset($_SESSION['usuario_email']) ||
         !isset($_SESSION['usuario_cpf'])
     ) {
-        header('Location: ../cadrastro1.html');
-        exit;
-    }
 
+        header('Location: ../login.html');
+        exit;
+
+    }
 
     $cpf = $_SESSION['usuario_cpf'];
 
+    $nome_completo = $_POST['nome_completo'] ?? '';
+    $endereco = $_POST['endereco'] ?? '';
+    $numero = $_POST['numero'] ?? '';
+    $bairro = $_POST['bairro'] ?? '';
+    $cidade = $_POST['cidade'] ?? '';
+    $estado = $_POST['estado'] ?? '';
+
+    $cep = preg_replace(
+        '/[^0-9]/',
+        '',
+        $_POST['cep'] ?? ''
+    );
 
     $sql = "
         UPDATE usuarios
@@ -276,7 +306,6 @@ if (isset($atualizar)) {
             cep = ?
         WHERE cpf = ?
     ";
-
 
     $stmt = $conn->prepare($sql);
 
@@ -292,44 +321,41 @@ if (isset($atualizar)) {
         $cpf
     );
 
-
     if ($stmt->execute()) {
 
         header('Location: conta.php?msg=atualizadu');
         exit;
 
-    } else {
-
-        echo "Erro ao atualizar os dados.<br/>";
-        echo "<a href='conta.php'>voltar</a>";
-        exit;
     }
+
+    echo "Erro ao atualizar os dados.";
+    exit;
+
 }
 
 
-/*
-| Deletar usuário
-*/
+// EXCLUIR USUÁRIO
 
-if (isset($deletar)) {
+
+if (isset($_POST['deletar'])) {
 
     if (
         !isset($_SESSION['usuario_email']) ||
         !isset($_SESSION['usuario_cpf'])
     ) {
+
         header('Location: ../login.html');
         exit;
+
     }
 
-
     $cpf = $_SESSION['usuario_cpf'];
-
 
     $sql = "DELETE FROM usuarios WHERE cpf = ?";
 
     $stmt = $conn->prepare($sql);
-    $stmt->bind_param("s", $cpf);
 
+    $stmt->bind_param("s", $cpf);
 
     if ($stmt->execute()) {
 
@@ -339,12 +365,13 @@ if (isset($deletar)) {
         header('Location: ../login.html');
         exit;
 
-    } else {
-
-        echo "Erro ao deletar usuário.<br/>";
-        echo "<a href='conta.php'>voltar</a>";
-        exit;
     }
+
+    echo "Erro ao excluir usuário.";
+    exit;
+
 }
 
-?>
+
+header('Location: ../cadrastro1.html');
+exit;

@@ -54,8 +54,7 @@
         <!-- Total e botão de finalizar -->
         <div class="total-wrap">
           <span class="total-label">Total</span>
-          <span class="total-valor" id="totalValor">R$ 0,00</span>
-          <span class="total-parcelado">Ou <span>12x de R$ 0,00</span> sem juros</span>
+          <span class="total-valor" id="totalValor">R$ 0,00</span>  
           <button class="btn-finalizar" onclick="irParaConfirmacao()">
             Finalizar compra →
           </button>
@@ -109,7 +108,6 @@
         <div class="total-wrap">
           <span class="total-label">Total do Pedido</span>
           <span class="total-valor" id="totalConfirmacao">R$ 0,00</span>
-          <span class="total-parcelado">Ou <span id="parcelaConf">12x de R$ 0,00</span> sem juros</span>
           <div style="display:flex; gap:.75rem; margin-top:.5rem">
             <button class="btn-salvar" onclick="voltarCarrinho()">← Voltar</button>
             <button class="btn-finalizar" onclick="confirmarPedido()">✅ Confirmar Compra</button>
@@ -123,6 +121,7 @@
 </main>
 
 <script src="JS/toast.js"></script>
+<script src="JS/produtos.js"></script>
 <script src="JS/carrinho.js"></script>
 </body>
 </html>

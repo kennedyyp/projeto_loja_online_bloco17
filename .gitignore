@@ -1,0 +1,11 @@
+# Dependências do Composer
+/vendor/
+
+# Variáveis de ambiente
+.env
+.env.local
+
+# Dados locais
+/login/*.dat
+/usuarios/*.dat
+/vendas/*.dat

@@ -335,4 +335,266 @@ footer > p {
     font-size: 0.9rem;
     color: #B8B8B8;
 }
+
+
+/* ==================================
+   BLOCO 17 - NOVO BANNER
+================================== */
+
+:root {
+    --first-color: #C1121F;
+    --first-color-alt: #8E0E16;
+}
+
+.banner-section {
+    padding-top: 90px;
+}
+
+.container-slider {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3.3 / 1;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    background: #0f0f0f;
+}
+
+.container-images {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.slider {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+        opacity 0.6s ease,
+        visibility 0.6s ease;
+}
+
+.slider.on {
+    opacity: 1;
+    visibility: visible;
+}
+
+.slider.foco-top {
+    object-position: center top;
+}
+
+.slider.foco-center {
+    object-position: center;
+}
+
+
+/* CONTROLES DO BANNER */
+
+#prev-button,
+#next-button {
+    position: absolute;
+    top: 50%;
+    bottom: auto;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translateY(-50%);
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(15, 15, 15, 0.75);
+    color: #fff;
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+    z-index: 10;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+#prev-button {
+    left: 24px;
+    right: auto;
+}
+
+#next-button {
+    right: 24px;
+    left: auto;
+}
+
+#prev-button i,
+#next-button i {
+    font-size: 26px;
+}
+
+#prev-button:hover,
+#next-button:hover {
+    background: #C1121F;
+    border-color: #C1121F;
+}
+
+
+/* INDICADORES */
+
+.slider-indicators {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: rgba(15, 15, 15, 0.65);
+    border-radius: 30px;
+    z-index: 11;
+    backdrop-filter: blur(6px);
+}
+
+.slider-dot {
+    width: 7px;
+    height: 7px;
+    padding: 0;
+    background: #888;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.slider-dot.active {
+    width: 24px;
+    background: #C1121F;
+}
+
+.slider-dot:hover {
+    background: #fff;
+}
+
+
+/* ==================================
+   CARROSSEL DE CATEGORIAS
+================================== */
+
+.container-categories {
+    width: 100%;
+    height: 215px;
+    margin: 25px 0;
+}
+
+.container-categories-images a {
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.container-categories-images a:hover {
+    color: #C1121F;
+}
+
+.category-slider {
+    border-radius: 12px;
+    border: 1px solid #383838;
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    transition:
+        transform 0.3s ease,
+        border-color 0.3s ease;
+}
+
+.container-categories-images a:hover .category-slider {
+    transform: translateY(-5px);
+    border-color: #C1121F;
+}
+
+#prev-button-categories,
+#next-button-categories {
+    width: 36px;
+    height: 36px;
+    border: 1px solid #444;
+    background: #252525;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+#prev-button-categories:hover,
+#next-button-categories:hover {
+    background: #C1121F;
+    border-color: #C1121F;
+}
+
+#prev-button-categories img,
+#next-button-categories img {
+    width: 18px;
+    height: 18px;
+    mix-blend-mode: screen;
+    filter: invert(1);
+}
+
+
+/* ==================================
+   RESPONSIVIDADE
+================================== */
+
+@media (max-width: 768px) {
+
+    .container-slider {
+        aspect-ratio: 2.5 / 1;
+    }
+
+    #prev-button,
+    #next-button {
+        width: 34px;
+        height: 34px;
+    }
+
+    #prev-button {
+        left: 10px;
+    }
+
+    #next-button {
+        right: 10px;
+    }
+
+    #prev-button i,
+    #next-button i {
+        font-size: 22px;
+    }
+
+    .slider-indicators {
+        bottom: 8px;
+        padding: 7px 10px;
+    }
+
+    .container-categories {
+        height: 200px;
+    }
+
+    .category-slider {
+        width: 140px;
+        height: 140px;
+        border-radius: 10px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .slider,
+    .slider-dot,
+    .category-slider {
+        transition: none;
+    }
+
+}
+
   

@@ -33,73 +33,7 @@
   </div>
 </div>
 
-<main class="grid">
-
-  <!-- PRODUTO 1 — id=1 no CATALOGO -->
-  <div class="card">
-    <a href="precompraC.html">
-      <div class="card-img">
-        <img src="imgs/categories/camisas.jpg" alt="Camiseta dri fit">
-      </div>
-    </a>
-    <div class="card-body">
-      <div class="card-badge">Camiseta</div>
-      <div class="card-name">Camiseta dri fit</div>
-      <div class="card-footer">
-        <span class="price">R$ 89,90</span>
-
-
-        <button class="add-btn" title="Adicionar ao carrinho"
-                onclick="adicionarAoCarrinho(1)">
-          <i class="ri-shopping-cart-2-fill"></i>
-        </button>
-
-      </div>
-    </div>
-  </div>
-
-  <!-- PRODUTO 2 — id=2 no CATALOGO -->
-  <div class="card">
-    <a href="precompraC.html">
-      <div class="card-img">
-        <img src="imgs/categories/camisas.jpg" alt="Regata dri fit">
-      </div>
-    </a>
-    <div class="card-body">
-      <div class="card-badge">Regata</div>
-      <div class="card-name">Regata dri fit</div>
-      <div class="card-footer">
-        <span class="price">R$ 189,90</span>
-        <button class="add-btn" title="Adicionar ao carrinho"
-                onclick="adicionarAoCarrinho(2)">
-          <i class="ri-shopping-cart-2-fill"></i>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- PRODUTO 3 — id=3 no CATALOGO -->
-  <div class="card">
-    <a href="precompraC.html">
-      <div class="card-img">
-        <img src="imgs/categories/camisas.jpg" alt="Camiseta Oversized">
-      </div>
-    </a>
-    <div class="card-body">
-      <div class="card-badge">Camiseta</div>
-      <div class="card-name">Camiseta Oversized Essential</div>
-      <div class="card-footer">
-        <div>
-          <span class="price">R$ 149,90</span>
-          <span class="price-old">R$ 199,90</span>
-        </div>
-        <button class="add-btn" title="Adicionar ao carrinho"
-                onclick="adicionarAoCarrinho(3)">
-          <i class="ri-shopping-cart-2-fill"></i>
-        </button>
-      </div>
-    </div>
-  </div>
+<main class="grid" data-categoria="Camisas">
 
 </main>
 
@@ -122,6 +56,8 @@
 </footer>
 
 
+
+<script src="JS/produtos.js"></script>
 <script src="JS/carrinho.js"></script>
 <script src="JS/toast.js"></script>
 </body>
