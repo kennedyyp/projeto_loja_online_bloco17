@@ -269,13 +269,11 @@ http://localhost/paranhosphp/projetodupla/admin/login.php
 - Google Fonts — tipografia.
 - PHPMailer — envio de e-mails.
 
-## Limitações conhecidas
+## Limitações 
 
 - Algumas categorias ainda não foram implementadas.
 - A recuperação de senha ainda não está disponível.
-- A confirmação do pagamento Pix não é automática.
 - O estoque é atualizado no momento do registro do pedido.
-- O projeto não possui testes automatizados.
 
 ## Autoria
 
