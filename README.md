@@ -1,7 +1,7 @@
 
 # Bloco 17
 
-Loja virtual de streetwear desenvolvida como projeto escolar por Pedro Kennedy e João Pedro, estudantes do curso técnico em Informática do IFBA — Campus Eunápolis.
+Loja virtual de streetwear desenvolvida como projeto escolar por Pedro Kennedy e João Pedro, estudantes do curso técnico em Informática do IFBACampus Eunápolis.
 
 O sistema permite cadastrar usuários, consultar produtos, montar um carrinho, registrar pedidos e gerenciar a loja através de um painel administrativo.
 
