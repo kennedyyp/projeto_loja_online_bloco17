@@ -1,186 +1,286 @@
+
 # Bloco 17
 
-Loja virtual de streetwear desenvolvida como projeto escolar por Pedro Kennedy e Joao Pedro. O site apresenta produtos, permite criar uma conta, fazer login, montar um carrinho e registrar pedidos no MySQL.
+Loja virtual de streetwear desenvolvida como projeto escolar por Pedro Kennedy e João Pedro, estudantes do curso técnico em Informática do IFBA — Campus Eunápolis.
+
+O sistema permite cadastrar usuários, consultar produtos, montar um carrinho, registrar pedidos e gerenciar a loja através de um painel administrativo.
 
 ## Sobre o projeto
 
-O projeto usa Php,html,javascrip,css A interface usa HTML, CSS e JavaScript no navegador. O PHP funciona como uma camada de backend para cadastro, login, sessao da conta e registro das vendas.
+O projeto utiliza HTML, CSS e JavaScript no frontend, PHP no backend e MySQL para o armazenamento de dados.
 
-O catalogo de produtos nao e consultado no banco: ele fica definido no array `CATALOGO` de `JS/carrinho.js`. O banco armazena os usuarios e os pedidos realizados.
+O catálogo de produtos é consultado diretamente no banco de dados, permitindo o gerenciamento de produtos, preços, imagens e estoque pelo painel administrativo.
+
+## Tecnologias utilizadas
+
+- HTML5
+- CSS3
+- JavaScript
+- PHP
+- MySQL
+- MySQLi
+- Composer
+- PHPMailer
+- XAMPP
 
 ## Fluxo principal
 
-1. A pagina `main.html` apresenta a loja e as categorias.
-2. A pessoa acessa `camisas.html` ou `shorts.html` e escolhe um produto.
-3. `JS/precompra.js` controla quantidade, tamanho e adicao ao carrinho.
-4. `JS/carrinho.js` salva os itens no `localStorage` do navegador.
-5. `carrinho.html` permite alterar quantidades, remover itens e aplicar o cupom `17`, que concede 20% de desconto.
-6. Antes de finalizar, o JavaScript consulta `php/sessao.php` para verificar se existe login.
-7. O pedido confirmado e enviado como JSON para `php/salvar_venda.php`.
-8. O PHP grava a venda e seus itens no banco, retorna o numero do pedido e o carrinho e limpo.
+1. A página `main.html` apresenta a loja e suas categorias.
+2. O usuário acessa uma categoria e seleciona um produto.
+3. A página `produto.php` consulta os detalhes do produto.
+4. O JavaScript armazena os itens do carrinho no `localStorage`.
+5. O usuário pode alterar quantidades, remover itens e aplicar o cupom `17`, que concede 20% de desconto.
+6. O sistema verifica se o usuário está autenticado.
+7. Os dados do pedido são enviados ao PHP no formato JSON.
+8. O servidor valida os preços e o estoque, registra o pedido e atualiza o banco.
+9. O cliente recebe um e-mail com as informações do pedido.
 
-## Paginas HTML
+## Páginas principais
 
-| Arquivo | Funcao |
+| Arquivo | Função |
 | --- | --- |
-| `main.html` | Pagina inicial, banners, categorias e acesso a conta. |
-| `camisas.html` | Lista de produtos da categoria Camisas. |
-| `shorts.html` | Lista de produtos da categoria Shorts. |
-| `precompraC.html` | Detalhes e compra de uma camisa. |
-| `precompraS.html` | Detalhes e compra de um shorts. |
-| `carrinho.html` | Carrinho, cupom, confirmacao e pagamento. |
-| `login.html` | Formulario de login. |
-| `cadrastro1.html` | Primeira etapa do cadastro, com dados pessoais e endereco. |
-| `cadrastro2.html` | Segunda etapa do cadastro, com email e senha. |
-| `erro.html` | Pagina exibida para categorias ainda nao implementadas. |
+| `main.html` | Página inicial da loja. |
+| `camisas.html` | Catálogo de camisas. |
+| `shorts.html` | Catálogo de shorts. |
+| `produto.php` | Detalhes do produto selecionado. |
+| `carrinho.html` | Carrinho e finalização do pedido. |
+| `login.html` | Formulário de login. |
+| `cadrastro1.html` | Cadastro de dados pessoais e endereço. |
+| `cadrastro2.html` | Cadastro de e-mail e senha. |
+| `verificar_email.php` | Verificação do e-mail cadastrado. |
+| `erro.html` | Página de categorias indisponíveis. |
 
-## Organizacao dos arquivos
+## Organização dos arquivos
 
 ```text
 .
-├── *.html                 Paginas publicas da loja
-├── JS/
-│   ├── carrinho.js        Catalogo, carrinho, cupom e checkout
-│   ├── precompra.js       Quantidade e acoes das paginas de produto
-│   ├── apicep.js          Consulta de CEP na API ViaCEP
-│   ├── carrosel.js        Carrossel de banners
-│   ├── categories_carousel.js  Carrossel de categorias
-│   ├── loginani.js        Animacoes das telas de login e cadastro
-│   └── toast.js           Mensagens temporarias
+├── admin/
+│   ├── index.php           Dashboard administrativo
+│   ├── login.php           Login administrativo
+│   ├── menu.php            Menu de navegação
+│   ├── proteger.php        Verificação de acesso
+│   ├── sair.php            Encerramento da sessão
+│   ├── produtos.php        Listagem de produtos
+│   ├── produto_novo.php    Cadastro de produtos
+│   ├── produto_editar.php  Edição de produtos
+│   ├── produto_excluir.php Exclusão de produtos
+│   ├── vendas.php          Listagem de vendas
+│   ├── venda_detalhes.php  Detalhes dos pedidos
+│   └── clientes.php        Listagem de clientes
 ├── php/
-│   ├── conex.php          Conexao com o banco de dados
-│   ├── cadastro.php       Cadastro, atualizacao e exclusao de conta
-│   ├── login.php          Autenticacao do usuario
-│   ├── sessao.php         Consulta da sessao usada pelo checkout
-│   ├── conta.php          Consulta dos dados da conta
-│   └── salvar_venda.php   Persistencia dos pedidos
-├── styles/                Folhas de estilo da aplicacao
-├── imgs/                  Logos, banners, categorias e produtos
-├── fontes/Urbanist/       Fonte local usada no projeto
-├── login/                 Arquivos .dat legados
-└── vendas/                Arquivos .dat legados ou de exemplo
+│   ├── conex.php           Conexão com o banco
+│   ├── cadastro.php        Gerenciamento de contas
+│   ├── login.php           Autenticação
+│   ├── sessao.php          Verificação da sessão
+│   ├── conta.php           Dados da conta
+│   ├── sair.php            Logout
+│   ├── produtos.php        Consulta de produtos
+│   ├── salvar_venda.php    Registro de pedidos
+│   ├── enviar_email.php    Envio de confirmação
+│   ├── email_verificacao.php
+│   └── upload_produto.php  Upload de imagens
+├── JS/                     Scripts JavaScript
+├── styles/                 Folhas de estilo
+├── imgs/                   Imagens da loja
+├── fontes/                 Fontes utilizadas
+├── uploads/produtos/       Imagens cadastradas
+├── composer.json           Dependências PHP
+├── composer.lock
+├── .gitignore
+└── README.md
 ```
+
+## Cadastro, login e sessão
+
+O cadastro é realizado em duas etapas, com validação de CPF, verificação de duplicidade e confirmação de e-mail por código.
+
+As senhas são armazenadas utilizando `password_hash()` e verificadas no login através de `password_verify()`.
+
+O PHP utiliza `$_SESSION` para identificar clientes e administradores autenticados.
+
+O usuário também pode consultar, atualizar ou excluir sua conta.
 
 ## JavaScript e carrinho
 
-Os produtos atualmente cadastrados no `CATALOGO` sao:
+O catálogo é consultado através de `php/produtos.php`, que retorna os produtos cadastrados no formato JSON.
 
-- Camiseta Dri Fit: R$ 89,90
-- Regata Dri Fit: R$ 189,90
-- Camiseta Oversized Essential: R$ 149,90
-- Short TM: R$ 50,90
-- Shorts dri fit: R$ 189,90
-- Shorts Oversized Essential: R$ 149,90
+O carrinho é armazenado no navegador com a chave `bloco17_carrinho`. Cada item contém o ID do produto e sua quantidade.
 
-O carrinho e salvo no navegador com a chave `bloco17_carrinho`. Cada item possui apenas o ID do produto e a quantidade; nome, preco, categoria e imagem sao recuperados do catalogo JavaScript.
+O JavaScript apresenta os valores ao cliente, enquanto o PHP realiza o cálculo definitivo dos preços, descontos e estoque utilizando os dados do banco.
 
-O total e calculado no navegador. O checkout exibe parcelamento em 12 vezes e atualmente apresenta o PIX como forma de pagamento. O QR Code exibido e uma imagem local; nao existe integracao com um gateway para confirmar automaticamente o pagamento.
+O pagamento é apresentado através de um QR Code Pix, sem integração automática com instituições financeiras.
+
+## Painel administrativo
+
+O painel administrativo permite:
+
+- Visualizar informações da loja.
+- Cadastrar, editar e excluir produtos.
+- Realizar upload de imagens.
+- Gerenciar preços e estoque.
+- Ativar e desativar produtos.
+- Consultar vendas e seus respectivos itens.
+- Consultar clientes cadastrados.
+
+O acesso é restrito aos administradores autenticados.
 
 ## Banco de dados
 
-O banco usado pela aplicacao se chama `Bloco17`. O arquivo `php/conex.php` fornece a conexao utilizada pelos demais scripts PHP.
+O banco utilizado pela aplicação se chama `Bloco17`.
 
 ### Tabela `usuarios`
 
-Armazena os dados da conta:
-
-| Campo | Uso |
+| Campo | Função |
 | --- | --- |
-| `id` | Identificador do usuario, usado como chave primaria. |
-| `nome_completo` | Nome informado no cadastro. |
-| `cpf` | CPF do usuario; e validado antes do cadastro. |
-| `endereco`, `numero`, `bairro`, `cidade`, `estado`, `cep` | Dados de endereco. |
-| `email` | Email usado no login. |
-| `senha` | Hash da senha gerado por `password_hash()`. |
+| `id` | Identificador do usuário. |
+| `nome_completo` | Nome do usuário. |
+| `cpf` | CPF cadastrado. |
+| `endereco`, `numero`, `bairro`, `cidade`, `estado`, `cep` | Dados de endereço. |
+| `email` | E-mail utilizado no login. |
+| `senha` | Hash da senha. |
+
+### Tabela `administradores`
+
+| Campo | Função |
+| --- | --- |
+| `id` | Identificador do administrador. |
+| `nome` | Nome do administrador. |
+| `email` | E-mail de acesso. |
+| `senha` | Hash da senha. |
+| `data_cadastro` | Data de cadastro. |
+
+### Tabela `produtos`
+
+| Campo | Função |
+| --- | --- |
+| `id` | Identificador do produto. |
+| `nome` | Nome do produto. |
+| `descricao` | Descrição do produto. |
+| `categoria` | Categoria do produto. |
+| `preco` | Valor unitário. |
+| `estoque` | Quantidade disponível. |
+| `imagem` | Caminho da imagem. |
+| `ativo` | Disponibilidade no catálogo. |
+| `data_cadastro` | Data de cadastro. |
 
 ### Tabela `vendas`
 
-Armazena o pedido principal:
-
-| Campo | Uso |
+| Campo | Função |
 | --- | --- |
-| `id` | Identificador interno da venda. |
-| `numero_venda` | Codigo exibido ao cliente, gerado pelo PHP. |
-| `usuario_id` | Relacionamento com `usuarios.id`. |
-| `pagamento` | Forma de pagamento enviada pelo checkout. |
-| `total` | Valor total registrado para a venda. |
+| `id` | Identificador da venda. |
+| `numero_venda` | Número do pedido. |
+| `usuario_id` | Identificador do cliente. |
+| `data_venda` | Data do pedido. |
+| `pagamento` | Forma de pagamento. |
+| `total` | Valor total do pedido. |
 
 ### Tabela `itens_venda`
 
-Armazena cada produto de uma venda:
-
-| Campo | Uso |
+| Campo | Função |
 | --- | --- |
 | `id` | Identificador do item. |
-| `venda_id` | Relacionamento com `vendas.id`. |
-| `nome_produto` | Nome do produto no momento da compra. |
+| `venda_id` | Identificador da venda. |
+| `nome_produto` | Nome do produto. |
 | `quantidade` | Quantidade comprada. |
-| `preco_unitario` | Preco de uma unidade. |
-| `subtotal` | Preco unitario multiplicado pela quantidade. |
+| `preco_unitario` | Valor unitário. |
+| `subtotal` | Valor total do item. |
 
-Recomenda-se configurar `usuarios.id`, `vendas.id` e `itens_venda.id` como chaves primarias auto incrementais. `usuarios.email` e `usuarios.cpf` devem ser unicos. Tambem e recomendavel usar chaves estrangeiras de `vendas.usuario_id` para `usuarios.id` e de `itens_venda.venda_id` para `vendas.id`.
+## Conexão com o banco
 
-## Conexao atual: MySQLi
-
- este projeto utiliza **MySQLi** em `php/conex.php`. A conexao cria um objeto `mysqli`, verifica erro e define o charset `utf8mb4`:
+O projeto utiliza MySQLi, com a conexão centralizada no arquivo `php/conex.php`.
 
 ```php
-$conn = new mysqli($server, $user, $pass, $db);
+<?php
 
-if ($conn->connect_error) {
-    die("Falha na conexao: " . $conn->connect_error);
-}
+$config = require "/opt/lampp/config/banco.php";
+
+$server = $config['host'];
+$user = $config['usuario'];
+$password = $config['senha'];
+$db = $config['banco'];
+
+$conn = new mysqli($server, $user, $password, $db);
 
 $conn->set_charset("utf8mb4");
+
+?>
 ```
 
-Os scripts usam `prepare()`, `bind_param()` e `execute()` para enviar valores separados da instrucao SQL. Esse modelo, chamado de prepared statement, ajuda a evitar injecao de SQL e tambem deixa claro quais valores serao usados na consulta.
+As credenciais ficam armazenadas em um arquivo externo ao projeto.
 
+As consultas com dados externos utilizam `prepare()`, `bind_param()` e `execute()` para evitar SQL Injection.
 
-## Cadastro, login e sessao
+O registro de vendas utiliza transações para garantir a consistência entre os pedidos e o estoque.
 
-- `php/cadastro.php` valida o CPF, verifica duplicidade, guarda a primeira etapa na sessao e cria o usuario na segunda etapa.
-- A senha nao e salva em texto puro: `password_hash()` gera o hash e `password_verify()` confere a senha no login.
-- `php/login.php` grava o ID, email e CPF do usuario nas variaveis de sessao.
-- `php/sessao.php` responde `ok|nome|email` quando ha login e `login` quando nao ha usuario autenticado.
-- `php/conta.php` consulta os dados da conta para permitir sua visualizacao e alteracao.
+## Envio de e-mails
+
+O projeto utiliza PHPMailer para realizar o envio de e-mails através do protocolo SMTP.
+
+O envio é utilizado para:
+
+- Verificação de e-mail durante o cadastro.
+- Confirmação do registro de pedidos.
+
+As configurações SMTP ficam armazenadas em um arquivo externo ao repositório.
 
 ## Requisitos
 
-- XAMPP com Apache e MySQL ou MariaDB;
-- PHP com a extensao `mysqli` habilitada;
-- Banco de dados `Bloco17` criado e com as tabelas descritas acima;
-- Navegador com JavaScript e `localStorage` habilitados;
-- Acesso a internet para a API ViaCEP e bibliotecas carregadas por CDN.
+- XAMPP com Apache.
+- MySQL ou MariaDB.
+- PHP com a extensão MySQLi.
+- Composer.
+- Banco de dados `Bloco17` configurado.
+- Navegador com JavaScript habilitado.
+- Servidor SMTP configurado.
 
 ## Como executar
 
-1. Mantenha o projeto em `/opt/lampp/htdocs/paranhosphp/projetodupla` ou em uma pasta equivalente dentro do `htdocs`.
-2. Inicie Apache e MySQL no XAMPP.
-3. Crie o banco `Bloco17` e importe o arquivo SQL do banco, caso ele esteja disponivel no repositorio.
-4. Confira em `php/conex.php` o host, usuario, senha e nome do banco do seu ambiente. Nao publique credenciais reais no repositorio.
-5. Acesse `http://localhost/paranhosphp/projetodupla/main.html`.
+1. Coloque o projeto no diretório `htdocs` do XAMPP.
+2. Inicie o Apache e o servidor MySQL.
+3. Crie o banco de dados `Bloco17` e suas tabelas.
+4. Execute `composer install` na pasta do projeto.
+5. Configure os arquivos externos de conexão e SMTP:
 
-As paginas devem ser acessadas pelo Apache, e nao diretamente com `file://`, porque o projeto depende de PHP, sessoes e requisicoes `fetch()`.
+```text
+/opt/lampp/config/banco.php
+/opt/lampp/config/smtp.php
+```
 
-## Dependencias externas
+6. Configure a permissão de escrita do diretório `uploads/produtos/`.
+7. Acesse a aplicação pelo navegador.
 
-- ViaCEP: preenchimento de endereco pelo CEP;
-- Remix Icon: icones da interface;
-- GSAP: animacoes de login e cadastro;
-- Google Fonts: fontes usadas em algumas paginas;
-- MySQL ou MariaDB: persistencia de usuarios e vendas.
-git
-## Limitacoes conhecidas
+Loja:
 
-- As categorias Conjuntos, Bones, Tenis e Calcas ainda direcionam para `erro.html`.
-- A pesquisa exibida na pagina inicial ainda nao possui rotina de busca.
-- O link de recuperacao de senha ainda aponta para `#`.
-- O total e o desconto sao enviados pelo navegador; em um ambiente real, o servidor deveria recalcular os precos usando um catalogo confiavel.
-- Os arquivos `.dat` em `login/` e `vendas/` sao legados ou exemplos e nao substituem o banco MySQL.
-- Nao ha testes automatizados nem migrations versionadas no projeto.
-- 
+```text
+http://localhost/paranhosphp/projetodupla/main.html
+```
+
+Painel administrativo:
+
+```text
+http://localhost/paranhosphp/projetodupla/admin/login.php
+```
+
+## Dependências externas
+
+- ViaCEP — consulta de endereços.
+- Remix Icon — ícones.
+- GSAP — animações.
+- Google Fonts — tipografia.
+- PHPMailer — envio de e-mails.
+
+## Limitações conhecidas
+
+- Algumas categorias ainda não foram implementadas.
+- A recuperação de senha ainda não está disponível.
+- A confirmação do pagamento Pix não é automática.
+- O estoque é atualizado no momento do registro do pedido.
+- O projeto não possui testes automatizados.
 
 ## Autoria
 
-Projeto escolar desenvolvido por Pedro Kennedy e Joao Pedro.
+Projeto desenvolvido por Pedro Kennedy e João Pedro.
+
+Instituto Federal da Bahia — Campus Eunápolis.
+
+Curso Técnico em Informática.
